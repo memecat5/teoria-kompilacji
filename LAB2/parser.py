@@ -13,7 +13,6 @@ class Mparser(Parser):
     precedence = (
         ('nonassoc', 'IFX'),
         ('nonassoc', 'ELSE'),
-        # ('right', 'MULASSIGN', 'DIVASSIGN', 'SUBASSIGN', 'ADDASSIGN'),
         ('nonassoc', '<', '>', 'LE', 'GE', 'NEQ', 'EQ'),
         ('left', '+', '-'),
         ('left', 'DOTADD', 'DOTSUB'),
