@@ -1,0 +1,1 @@
+Wektor wektorów traktuję tutaj jak macierz, z plików testowych wynika że błędnie, do dopytania na zajęciach

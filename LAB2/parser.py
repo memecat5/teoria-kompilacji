@@ -1,6 +1,6 @@
 from sly import Parser
 from LAB1.scanner import Scanner
-
+from LAB3.AST import *
 
 class Mparser(Parser):
 
@@ -24,49 +24,52 @@ class Mparser(Parser):
 
     @_('instructions_opt')
     def program(self, p):
-        pass
+        return p.instructions_opt
 
     @_('instructions')
     def instructions_opt(self, p):
-        pass
+        return p.instructions
 
     @_('')
     def instructions_opt(self, p):
-        pass
+        return []
 
     @_('instruction')
     def instructions(self, p):
-        pass
+        return [p.instruction]
 
     @_('instruction instructions')
     def instructions(self, p):
-        pass
+        return [p.instruction] + p.instructions
 
     @_('assignment ";"',
        'statement ";"',
        '"{" instructions "}"')
     def instruction(self, p):
-        pass
+        if p[0] == '{': # osobny przypadek dla bloku
+            return p.instructions
+        else:
+            return p[0]
 
     @_('IF "(" condition ")" instruction %prec IFX')
     def instruction(self, p):
-        pass
-
+        return If(p.condition, p.instruction)
+    
     @_('IF "(" condition ")" instruction ELSE instruction')
     def instruction(self, p):
-        pass
+        return If(p.condition, p.instruction0, p.instruction1)
 
     @_('WHILE "(" condition ")" instruction')
     def instruction(self, p):
-        pass
+        return While(p.condition, p.instruction)
 
     @_('FOR var "=" range instruction')
     def instruction(self, p):
-        pass
+        return For(p.var, p.range[0], p.range[1], p.instruction)
 
     @_('expression ":" expression')
     def range(self, p):
-        pass
+        return (p.expression0, p.expression1)
 
     @_('expression EQ expression',
        'expression NEQ expression',
@@ -75,76 +78,91 @@ class Mparser(Parser):
        'expression "<" expression',
        'expression ">" expression')
     def condition(self, p):
-        pass
+        return BinExpr(p[1], p[0], p[2])
 
     @_('MULASSIGN', 'DIVASSIGN', 'SUBASSIGN', 'ADDASSIGN', '"="')
     def assignment_op(self, p):
-        pass
+        return p[0]
 
     @_('var assignment_op expression',
        'matrix_element assignment_op expression',
        'vector_element assignment_op expression')
     def assignment(self, p):
-        pass
+        return Assignment(p.assignment_op, p[0], p.expression)
 
     @_('matrix_function_name "(" INTNUM ")"')
     def matrix_function(self, p):
-        pass
+        return MatrixFunction(p.matrix_function_name, IntNum(p.INTNUM))
 
     @_('EYE', 'ONES', 'ZEROS')
     def matrix_function_name(self, p):
-        pass
+        return p[0]
 
-    @_('variables_matrix_init ";" variables',
-       'variables ";" variables')
+    @_('variables ";" variables')
     def variables_matrix_init(self, p):
-        pass
+        return [p.variables0, p.variables1]
+    
+    @_('variables_matrix_init ";" variables')
+    def variables_matrix_init(self, p):
+        return p.variables_matrix_init + [p.variables]
 
     @_('"[" vectors "]"', '"[" variables_matrix_init "]"')
     def matrix(self, p):
-        pass
+        return Matrix(p[1])
 
-    @_('vectors "," vector',
-       'vector')
+    # rekurencja musi być rozdzielona na 2
+    @_('vectors "," vector')
     def vectors(self, p):
-        pass
+        return p.vectors + [p.vector]
+
+    @_('vector')
+    def vectors(self, p):
+        return [p.vector]
 
     @_('"[" variables "]"')
     def vector(self, p):
-        pass
-
-    @_('variables "," variable',
-       'variable')
+        return Vector(p.variables)
+    
+    # rekurencja musi być rozdzielona na 2
+    @_('variables "," variable')
     def variables(self, p):
-        pass
+        return p.variables + [p.variable]
+
+    @_('variable')
+    def variables(self, p):
+        return [p.variable]
 
     @_('number', 'var', 'element')
     def variable(self, p):
-        pass
+        return p[0]
 
     @_('vector_element', 'matrix_element')
     def element(self, p):
-        pass
+        return p[0]
 
     @_('ID "[" INTNUM "]"')
     def vector_element(self, p):
-        pass
+        return Reference(p.ID, [p.INTNUM])
 
     @_('ID "[" INTNUM "," INTNUM "]"')
     def matrix_element(self, p):
-        pass
+        return Reference(p.ID, [IntNum(p.INTNUM0), IntNum(p.INTNUM1)])
 
     @_('ID')
     def var(self, p):
-        pass
+        return Variable(p.ID)
 
-    @_('INTNUM', 'FLOATNUM')
+    @_('INTNUM')
     def number(self, p):
-        pass
+        return IntNum(p.INTNUM)
+
+    @_('FLOATNUM')
+    def number(self, p):
+        return FloatNum(p.FLOATNUM)
 
     @_('STRING')
     def string(self, p):
-        pass
+        return String(p.STRING)
 
     @_('expression "+" expression',
        'expression "-" expression',
@@ -155,44 +173,48 @@ class Mparser(Parser):
        'expression DOTMUL expression',
        'expression DOTDIV expression')
     def expression(self, p):
-        pass
+        return BinExpr(p[1], p[0], p[2])
 
     @_('variable', 'vector', 'matrix', 'matrix_function', 'uminus', 'transposition', 'string')
     def expression(self, p):
-        pass
+        return p[0]
 
     @_('"-" expression %prec UMINUS')
     def uminus(self, p):
-        pass
+        return UnaryExpression('-', p.expression)
 
     @_('expression "\'"')
     def transposition(self, p):
-        pass
+        return UnaryExpression('\'', p.expression)
 
     @_('BREAK')
     def statement(self, p):
-        pass
+        return Break()
 
     @_('CONTINUE')
     def statement(self, p):
-        pass
+        return Continue()
 
     @_('RETURN expression')
     def statement(self, p):
-        pass
+        return Return(p.expression)
 
     @_('PRINT print_vals')
     def statement(self, p):
-        pass
+        return Print(p.print_vals)
 
-    @_('print_vals "," print_val',
-       'print_val')
+    # rekurencja musi być rozdzielona na 2
+    @_('print_vals "," print_val')
     def print_vals(self, p):
-        pass
+        return p.print_vals + [p.print_val]
+
+    @_('print_val')
+    def print_vals(self, p):
+        return [p.print_val]
 
     @_('expression')
     def print_val(self, p):
-        pass
+        return p.expression
 
     # Error handling
     def error(self, p):
