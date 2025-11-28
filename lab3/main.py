@@ -17,18 +17,15 @@ if __name__ == '__main__':
     
     # Zapis do pliku
     with open("tree_output.txt", "w") as f:
-        # Przekierowujemy standardowe wyjście (stdout) do pliku
         original_stdout = sys.stdout
         sys.stdout = f
         
-        # Ponieważ ast to lista instrukcji (zwrócona przez program), musimy po niej przeiterować
         try:
             for node in ast:
                 node.printTree()
         except Exception as e:
             print(f"Error printing tree: {e}")
         
-        # Przywracamy stdout
         sys.stdout = original_stdout
 
     print("Drzewo zostało zapisane do pliku tree_output.txt")

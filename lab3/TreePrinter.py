@@ -13,7 +13,6 @@ class TreePrinter:
     def printTree(self, indent=0):
         raise Exception("printTree not defined in class " + self.__class__.__name__)
 
-    # --- TYPY PROSTE ---
 
     @addToClass(AST.IntNum)
     def printTree(self, indent=0):
@@ -31,18 +30,12 @@ class TreePrinter:
     def printTree(self, indent=0):
         print("|  " * indent + self.name)
 
-    # --- STRUKTURY DANYCH ---
 
     @addToClass(AST.Vector)
     def printTree(self, indent=0):
         print("|  " * indent + "VECTOR")
         for elem in self.value:
-            # Wektor może zawierać liczby lub wyrażenia
-            if isinstance(elem, AST.Node):
-                elem.printTree(indent + 1)
-            else:
-                # Jeśli to np. zwykły float/int nie będący Node (zależy od parsera)
-                print("|  " * (indent + 1) + str(elem))
+            elem.printTree(indent + 1)
 
     @addToClass(AST.Matrix)
     def printTree(self, indent=0):
@@ -57,7 +50,6 @@ class TreePrinter:
         for idx in self.indices:
             idx.printTree(indent + 1)
 
-    # --- OPERACJE ---
 
     @addToClass(AST.BinExpr)
     def printTree(self, indent=0):
@@ -81,7 +73,6 @@ class TreePrinter:
         print("|  " * indent + self.name)
         self.arg.printTree(indent + 1)
 
-    # --- INSTRUKCJE STERUJĄCE ---
 
     @addToClass(AST.If)
     def printTree(self, indent=0):
@@ -121,9 +112,9 @@ class TreePrinter:
         print("|  " * indent + "FOR")
         self.var.printTree(indent + 1)
         
-        print("|  " * indent + "RANGE")
-        self.start.printTree(indent + 1)
-        self.end.printTree(indent + 1)
+        print("|  " * (indent + 1) + "RANGE")
+        self.start.printTree(indent + 2)
+        self.end.printTree(indent + 2)
         
         # Obsługa bloku instrukcji
         if isinstance(self.body, list):
@@ -131,8 +122,6 @@ class TreePrinter:
                 instr.printTree(indent + 1)
         else:
             self.body.printTree(indent + 1)
-
-    # --- INNE INSTRUKCJE ---
 
     @addToClass(AST.Print)
     def printTree(self, indent=0):
@@ -156,6 +145,8 @@ class TreePrinter:
 
     @addToClass(AST.Error)
     def printTree(self, indent=0):
-        # Błędy składniowe zazwyczaj nie trafiają do AST, 
-        # ale jeśli masz węzeł Error, warto go wypisać
         print("|  " * indent + "ERROR")
+
+
+# symbol | jako zmienną statyczną
+# dorobić klasę na listę w AST, żeby nie trzeba było korzystać z isinstance
