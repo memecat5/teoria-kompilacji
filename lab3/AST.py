@@ -27,6 +27,10 @@ class BinExpr(Node):
         self.left = left
         self.right = right
 
+# klasa na wszelkie listy, żeby można je było wypisywać bezpośrednio przez printTree
+class Instructions_List(Node):
+    def __init__(self, instructions):
+        self.instructions = instructions
 
 class Matrix(Node):
     def __init__(self, value):

@@ -45,7 +45,7 @@ class Mparser(Parser):
        '"{" instructions "}"')
     def instruction(self, p):
         if p[0] == '{': # osobny przypadek dla bloku
-            return p.instructions
+            return Instructions_List(p.instructions)
         else:
             return p[0]
 
