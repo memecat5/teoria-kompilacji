@@ -1,24 +1,24 @@
-
 import sys
-import ply.yacc as yacc
-from Mparser import Mparser
-from TreePrinter import TreePrinter
-from TypeChecker import TypeChecker
+from LAB1.scanner import Scanner
+from LAB2.parser import Mparser
+from LAB3.TreePrinter import TreePrinter
+from LAB4.TypeChecker import TypeChecker
 
 if __name__ == '__main__':
 
     try:
         filename = sys.argv[1] if len(sys.argv) > 1 else "example.txt"
         file = open(filename, "r")
+        text = file.read()
     except IOError:
         print("Cannot open {0} file".format(filename))
         sys.exit(0)
 
-    Mparser = Mparser()
-    parser = yacc.yacc(module=Mparser)
-    text = file.read()
+    lexer = Scanner()
+    parser = Mparser()
+    
 
-    ast = parser.parse(text, lexer=Mparser.scanner)
+    ast = parser.parse(lexer.tokenize(text))
 
     # Below code shows how to use visitor
     typeChecker = TypeChecker()   

@@ -45,25 +45,25 @@ class Mparser(Parser):
        '"{" instructions "}"')
     def instruction(self, p):
         if p[0] == '{': # osobny przypadek dla bloku
-            return Instructions_List(p.instructions)
+            return Instructions_List(p.instructions, line=p.lineno)
         else:
             return p[0]
 
     @_('IF "(" condition ")" instruction %prec IFX')
     def instruction(self, p):
-        return If(p.condition, p.instruction)
+        return If(p.condition, p.instruction, line=p.lineno)
     
     @_('IF "(" condition ")" instruction ELSE instruction')
     def instruction(self, p):
-        return If(p.condition, p.instruction0, p.instruction1)
+        return If(p.condition, p.instruction0, p.instruction, line=p.lineno)
 
     @_('WHILE "(" condition ")" instruction')
     def instruction(self, p):
-        return While(p.condition, p.instruction)
+        return While(p.condition, p.instruction, line=p.lineno)
 
     @_('FOR var "=" range instruction')
     def instruction(self, p):
-        return For(p.var, p.range[0], p.range[1], p.instruction)
+        return For(p.var, p.range[0], p.range[1], p.instruction, line=p.lineno)
 
     @_('expression ":" expression')
     def range(self, p):
@@ -76,7 +76,7 @@ class Mparser(Parser):
        'expression "<" expression',
        'expression ">" expression')
     def condition(self, p):
-        return BinExpr(p[1], p[0], p[2])
+        return BinExpr(p[1], p[0], p[2], line=p.lineno)
 
     @_('MULASSIGN', 'DIVASSIGN', 'SUBASSIGN', 'ADDASSIGN', '"="')
     def assignment_op(self, p):
@@ -86,11 +86,11 @@ class Mparser(Parser):
        'matrix_element assignment_op expression',
        'vector_element assignment_op expression')
     def assignment(self, p):
-        return Assignment(p.assignment_op, p[0], p.expression)
+        return Assignment(p.assignment_op, p[0], p.expression, line=p.lineno)
 
     @_('matrix_function_name "(" INTNUM ")"')
     def matrix_function(self, p):
-        return MatrixFunction(p.matrix_function_name, IntNum(p.INTNUM))
+        return MatrixFunction(p.matrix_function_name, IntNum(p.INTNUM, line=p.lineno), line=p.lineno)
 
     @_('EYE', 'ONES', 'ZEROS')
     def matrix_function_name(self, p):
@@ -106,7 +106,7 @@ class Mparser(Parser):
 
     @_('"[" vectors "]"', '"[" variables_matrix_init "]"')
     def matrix(self, p):
-        return Matrix(p[1])
+        return Matrix(p[1], line=p.lineno)
 
     # rekurencja musi być rozdzielona na 2
     @_('vectors "," vector')
@@ -140,27 +140,27 @@ class Mparser(Parser):
 
     @_('ID "[" INTNUM "]"')
     def vector_element(self, p):
-        return Reference(p.ID, [p.INTNUM])
+        return Reference(p.ID, [p.INTNUM], line=p.lineno)
 
     @_('ID "[" INTNUM "," INTNUM "]"')
     def matrix_element(self, p):
-        return Reference(p.ID, [IntNum(p.INTNUM0), IntNum(p.INTNUM1)])
+        return Reference(p.ID, [IntNum(p.INTNUM0, line=p.lineno), IntNum(p.INTNUM1, line=p.lineno)], line=p.lineno)
 
     @_('ID')
     def var(self, p):
-        return Variable(p.ID)
+        return Variable(p.ID, line=p.lineno)
 
     @_('INTNUM')
     def number(self, p):
-        return IntNum(p.INTNUM)
+        return IntNum(p.INTNUM, line=p.lineno)
 
     @_('FLOATNUM')
     def number(self, p):
-        return FloatNum(p.FLOATNUM)
+        return FloatNum(p.FLOATNUM, line=p.lineno)
 
     @_('STRING')
     def string(self, p):
-        return String(p.STRING)
+        return String(p.STRING, line=p.lineno)
 
     @_('expression "+" expression',
        'expression "-" expression',
@@ -171,7 +171,7 @@ class Mparser(Parser):
        'expression DOTMUL expression',
        'expression DOTDIV expression')
     def expression(self, p):
-        return BinExpr(p[1], p[0], p[2])
+        return BinExpr(p[1], p[0], p[2], line=p.lineno)
 
     @_('variable', 'vector', 'matrix', 'matrix_function', 'uminus', 'transposition', 'string')
     def expression(self, p):
@@ -179,27 +179,27 @@ class Mparser(Parser):
 
     @_('"-" expression %prec UMINUS')
     def uminus(self, p):
-        return UnaryExpression('-', p.expression)
+        return UnaryExpression('-', p.expression, line=p.lineno)
 
     @_('expression "\'"')
     def transposition(self, p):
-        return UnaryExpression('\'', p.expression)
+        return UnaryExpression('\'', p.expression, line=p.lineno)
 
     @_('BREAK')
     def statement(self, p):
-        return Break()
+        return Break(line=p.lineno)
 
     @_('CONTINUE')
     def statement(self, p):
-        return Continue()
+        return Continue(line=p.lineno)
 
     @_('RETURN expression')
     def statement(self, p):
-        return Return(p.expression)
+        return Return(p.expression, line=p.lineno)
 
     @_('PRINT print_vals')
     def statement(self, p):
-        return Print(p.print_vals)
+        return Print(p.print_vals, line=p.lineno)
 
     # rekurencja musi być rozdzielona na 2
     @_('print_vals "," print_val')
