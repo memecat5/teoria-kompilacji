@@ -5,13 +5,17 @@ class Type:
         return self.__class__.__name__
 
 class IntType(Type):
-    pass
+    def __eq__(self, other):
+        return isinstance(other, IntType)
 
 class FloatType(Type):
-    pass
+    def __eq__(self, other):
+        return isinstance(other, FloatType)
 
 class StringType(Type):
-    pass
+    def __eq__(self, other):
+        return isinstance(other, StringType)
+
 
 class VectorType(Type):
     def __init__(self, size, elem_type=None):
@@ -22,7 +26,7 @@ class VectorType(Type):
         return f"Vector({self.size})"
 
     def __eq__(self, other):
-        return isinstance(other, VectorType) and self.size == other.size
+        return isinstance(other, VectorType)
 
 class MatrixType(Type):
     def __init__(self, rows, cols, elem_type=None):
@@ -38,13 +42,8 @@ class MatrixType(Type):
         return f"Matrix({self.rows}x{self.cols})"
 
     def __eq__(self, other):
-        return isinstance(other, MatrixType) \
-            and self.size == other.size
+        return isinstance(other, MatrixType)
     
-    
-    
-class RangeType(Type):
-    pass
 
 class VariableSymbol():
     def __init__(self, name, type: Type):

@@ -1,5 +1,5 @@
 from LAB3 import AST
-from LAB4.SymbolTable import SymbolTable, VariableSymbol, Type, IntType, FloatType, StringType, VectorType, MatrixType, RangeType
+from LAB4.SymbolTable import SymbolTable, VariableSymbol, Type, IntType, FloatType, StringType, VectorType, MatrixType
 
 
 class NodeVisitor(object):
@@ -55,7 +55,9 @@ class TypeChecker(NodeVisitor):
             elif op == '*':
                 if type1.cols != type2.rows:
                     self.print_error(node, f"Matrix size mismatch for multiplication:  {type1.size} vs {type2.size}")
-
+                    return None
+                else:
+                    return MatrixType(type1.rows, type2.cols, type1.elem_type)
             
         if isinstance(type1, VectorType) and isinstance(type2, VectorType):
             if op in ['+', '-', '.+', '.-', '.*', './']:    # w sumie nie wiem co z mnożeniem i dzieleniem
@@ -167,8 +169,9 @@ class TypeChecker(NodeVisitor):
             elif t.size != cols:
                 self.print_error(node, "All rows must be the same size")
                 return None
-            elif t.elem_type != vec_type.elem_type:
+            elif type(t.elem_type) != type(vec_type.elem_type):
                 self.print_error(node, "All matrix elements must be the same type")
+                return None
 
         
         return MatrixType(len(node.value), cols, vec_type.elem_type)
